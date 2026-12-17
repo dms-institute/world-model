@@ -3,6 +3,8 @@
 This repository contains the FEL and WMFS reference implementation.
 Install the `fel` and `wmfs` command-line tools from the checkout:
 
+New contributors: see [START_HERE.md](START_HERE.md).
+
 ```bash
 python3 -m pip install -e .
 fel --help
