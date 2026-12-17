@@ -9,3 +9,17 @@ rev = "v4.33.0-rc1"
 
 [[lean_lib]]
 name = "FEL"
+
+[[lean_lib]]
+name = "FELKernel"
+roots = ["FELKernel.Closure"]
+
+[[lean_exe]]
+name = "fel-extract"
+root = "FELExtract"
+supportInterpreter = true
+
+[[lean_exe]]
+name = "fel-check"
+root = "FELCheck"
+supportInterpreter = true

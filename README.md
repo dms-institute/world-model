@@ -52,6 +52,10 @@ On the 69k-word GWM: first check about 11 s, an unchanged folder about 0.8 s, ad
 
 FEL's own checker (`fel-0.1`, `tools/fel.py`) now computes the math words linked to Mathlib: square root, exponential, natural logarithm, sine, cosine, tangent, absolute value and pi (`tools/felmath.py`). It uses exact fractions and series with a proven remainder, rounded outward to 40 digits, so a value is exact only when it really is rational ("The square root of 9 is 3.") and an inequality holds only when the bounds prove it ("The number pi is between 3.14159 and 3.1416."). The `compute` proof step uses it. Each such check takes about 1 ms, and the gate accepts these eight links without Lean. The GWM's math claims and the battery example's claims now have `fel-0.1` proofs, superseding their Lean versions, so everything in this repository checks without Lean. Lean stays available for proofs the built-in rules cannot do.
 
+## FELKernel: checking with only the relevant definitions (added 2026-12-17)
+
+[`lean/FELKernel/`](lean/FELKernel/) extracts the constants a world's proofs actually use (about 1,800 of Mathlib's 360,000 for the GWM) into a small file, and checks it with Lean's kernel alone: no Mathlib, no tactics. The GWM's two Mathlib proofs check in about 0.13–0.4 s from a 1.7 MB file using 87 MB of RAM. By comparison, `lean` with `import FEL` takes about 1.3 s and 2.6 GB, and needs 5.9 GB of Mathlib on disk. Building a small kernel of our own comes next.
+
 ## Lean 4 back end (added 2026-11-12)
 
 People read and write FEL; Lean 4 with Mathlib checks proofs underneath. `tools/fel_lean.py` compiles the records needed by proofs, conflicts, axioms and Mathlib links to one Lean file, following their `uses` and `from` dependencies. The vocabulary stays in JSONL; unrelated kinds are not compiled. Pass `wmfs.py lean FOLDER --all` only when you explicitly want every FEL record compiled:
