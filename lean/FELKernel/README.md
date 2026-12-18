@@ -42,6 +42,13 @@ theorem. For example, a `sorry` is reported as `NOT proved bad: rests on undecla
 in every case: the time is the kernel checking. These figures are from an SSD. From the USB hard drive,
 `import FEL` took over 20 minutes, while the `trusted` files are under 2 MB each.
 
+## In FEL
+
+`tools/fel_lean.py` uses this automatically when `lake build fel-extract fel-check` has been run: after
+Lean accepts a world, its `trusted` file goes to `~/.cache/fel-lean/felk/<sha256 of the Lean source>`;
+a later check of the same source runs `fel-check` on every theorem instead of Lean with Mathlib, and falls
+back to Lean if the file is missing or the kernel rejects it. `FEL_FELK=off` turns this off.
+
 ## Next
 
 - **A small kernel of our own.** `.felk` files are Lean's own `.olean` format and tied to one Lean version.
@@ -50,5 +57,3 @@ in every case: the time is the kernel checking. These figures are from an SSD. F
   The `full` files are the test: the new kernel must accept exactly what Lean's kernel accepts.
 - **Share the library part.** Most of a `trusted` file is the same few hundred real-number definitions.
   Checking them once and caching by hash would make each new world check only its own constants.
-- **Wire into `wmfs.py`** so the gate stores a `.felk` next to each Lean proof, and `check` uses
-  `fel-check` without loading Mathlib.

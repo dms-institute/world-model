@@ -368,10 +368,11 @@ def core_problem(project=PROJECT):
 def unready(force=False):
     """Why Lean cannot run yet, or None. Never build Mathlib from source here: that takes hours.
 
-    Lean is used only when asked (force, or FEL_LEAN=on) or when a server is already running.
+    Lean is on whenever Mathlib is installed (loading it from an SSD takes about a second, and the server
+    keeps it loaded). FEL_LEAN=off switches it off, for example when Mathlib sits on a slow drive.
     """
-    if os.environ.get("FEL_LEAN") == "off" or (not force and os.environ.get("FEL_LEAN") != "on" and not socket_path_ready()):
-        return "Lean is off; set FEL_LEAN=on to check Mathlib proofs (the first run loads Mathlib, which is slow)"
+    if os.environ.get("FEL_LEAN") == "off":
+        return "Lean is off (FEL_LEAN=off); unset it to check Mathlib proofs"
     if not (PROJECT / "lakefile.toml").is_file():
         return f"no Lean project at {PROJECT}"
     if not (PROJECT / ".lake" / "packages" / "mathlib" / ".lake" / "build" / "lib" / "lean" / "Mathlib" / "Tactic" / "Linarith.olean").is_file():
@@ -537,6 +538,9 @@ def run(world, timeout=1800, force=False):
     result.problem = unready(force)
     if result.problem:
         return result
+    cached = felk_recheck(world.source)
+    if cached is not None:
+        return cached
     try:
         if os.environ.get("FEL_LEAN_SERVER") == "off":
             lines = ask_lake(world.source, timeout)
@@ -558,6 +562,62 @@ def run(world, timeout=1800, force=False):
         elif message.get("severity") == "error":
             owner = world.record_at(message.get("pos", {}).get("line", 1))
             result.errors.setdefault(owner, []).append(text.strip())
+    if not result.errors and result.reports and all("sorryAx" not in r["axioms"] for r in result.reports.values()):
+        felk_store(world.source, result.reports)
+    return result
+
+
+# Proof files: once Lean accepts a world, keep only the constants its proofs use (lean/FELKernel). The same
+# world is then re-checked by Lean's kernel from that small file, with no Mathlib and no tactics.
+FELK_CACHE = Path(os.environ.get("FEL_FELK_CACHE", Path.home() / ".cache" / "fel-lean" / "felk"))
+
+
+def felk_tool(name):
+    tool = PROJECT / ".lake" / "build" / "bin" / name
+    return tool if tool.is_file() and os.environ.get("FEL_FELK") != "off" else None
+
+
+def felk_key(source):
+    return FELK_CACHE / hashlib.sha256(source.encode("utf-8")).hexdigest()
+
+
+def felk_store(source, reports):
+    """Write the world's proof file in the background; checking does not wait for it."""
+    extract = felk_tool("fel-extract")
+    if not extract:
+        return
+    key = felk_key(source)
+    if key.with_suffix(".trusted.felk").is_file():
+        return
+    try:
+        FELK_CACHE.mkdir(parents=True, exist_ok=True)
+        key.with_suffix(".lean").write_text(source, encoding="utf-8")
+        key.with_suffix(".reports.json").write_text(json.dumps(reports), encoding="utf-8")
+        env = dict(os.environ, LEAN_PATH=lean_path())
+        subprocess.Popen([str(extract), str(key.with_suffix(".lean")), str(key)], env=env, cwd=PROJECT,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.TimeoutExpired):
+        pass
+
+
+def felk_recheck(source, timeout=120):
+    """A Result rebuilt from the proof file, after Lean's kernel re-checks every theorem in it; None if there is none."""
+    check = felk_tool("fel-check")
+    key = felk_key(source)
+    felk, reports = key.with_suffix(".trusted.felk"), key.with_suffix(".reports.json")
+    if not (check and felk.is_file() and reports.is_file()):
+        return None
+    key.with_suffix(".full.felk").unlink(missing_ok=True)  # the cache needs only the trusted file
+    try:
+        saved = json.loads(reports.read_text(encoding="utf-8"))
+        done = subprocess.run([str(check), str(felk), *saved], capture_output=True, text=True, timeout=timeout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+    if done.returncode != 0:
+        return None
+    result = Result()
+    result.ran = True
+    result.reports = saved
     return result
 
 
