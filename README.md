@@ -20,7 +20,7 @@ checks from a wheel install, set `FEL_LEAN_PROJECT` to the checkout’s
 WMFS (World Model Format Specification) and FEL (Formal English Language): a format for world models made of observations, hypotheses and definitions, plus a checker that verifies them. Part of the [Dynamical Motif Systems Institute](https://dmsinstitute.org).
 
 - **WMFS**, the format: `WMFS_WM/` is the specification written as a world model; `WMFS.md` is its generated readable view. Draft v0.2 includes documented defaults for open decisions.
-- **`OpenScience_WM/`**: the model behind [DMS Institute Community Science](https://dmsinstitute.org/science/), with a [generated Problem Desk](site/index.html). Generate the desk with `wmfs desk OpenScience_WM --html site/index.html`.
+- **`OpenScience_WM/`**: the model behind [DMS Institute Open Research](https://dmsinstitute.org/research/), with a [generated Problem Desk](site/index.html). Generate the desk with `wmfs desk OpenScience_WM --html site/index.html`.
 - **`GWM/`**: the General World Model (Mathlib-linked math words and WordNet noun kinds).
 - **`examples/battery/`**: a small worked example.
 - **`examples/vault/`, `examples/escrow/`, `examples/ledger/`, `examples/leetcode/`**: verifiable-software FEL specifications (`Spec.lean`, `Impl.lean`, `LAWS.bend`) for a solvent vault, a financial escrow policy, a double-entry atomic ledger, and five LeetCode problems (LC 70, LC 704, LC 278, LC 1, LC 88).

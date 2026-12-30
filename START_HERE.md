@@ -1,6 +1,6 @@
 # Start here: World Model (WMFS + FEL)
 
-This is the reference implementation of WMFS (World Model Format Specification) and FEL (Formal English Language): a format for world models made of observations, hypotheses and definitions, and a checker that verifies them. It ships the `fel` and `wmfs` CLIs, a Lean 4 proof backend, the General World Model (`GWM/`) and `OpenScience_WM/`, the model behind DMSI Community Science.
+This is the reference implementation of WMFS (World Model Format Specification) and FEL (Formal English Language): a format for world models made of observations, hypotheses and definitions, and a checker that verifies them. It ships the `fel` and `wmfs` CLIs, a Lean 4 proof backend, the General World Model (`GWM/`) and `OpenScience_WM/`, the model behind [DMSI Open Research](https://dmsinstitute.org/research/).
 
 ## Setup
 
