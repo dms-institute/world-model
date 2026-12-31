@@ -94,11 +94,22 @@ def short_id(identifier):
     return identifier.split(":")[-1][:12] if identifier else ""
 
 
+def replaces(new, old):
+    """Whether hypothesis `new` may take the place of `old`. A formal claim is not replaced by an informal one,
+    nor a proved claim by an unproved one."""
+    if old["form"] == "fel" and new["form"] != "fel":
+        return False
+    return bool(new["checked"]) or not old["checked"]
+
+
 def inactive_ids(checker):
     """Records that have been superseded, retracted, or archived."""
     out = set(checker.superseded_ids())
     for record in checker.records.values():
         if record["kind"] == "hypothesis":
+            old = checker.records.get(record.get("supersedes"))
+            if old is not None and old["kind"] == "hypothesis" and replaces(record, old):
+                out.add(old["id"])
             for field in ("retracts", "archives"):
                 for target in record.get(field) or ():
                     out.add(target)

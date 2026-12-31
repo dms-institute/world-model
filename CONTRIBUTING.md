@@ -20,7 +20,7 @@ This repository is an open, machine-checked world model spanning **Mathematics, 
    python3 tools/verify_pr.py OpenScience_WM --git-base origin/main
    python3 tools/wmfs.py metrics OpenScience_WM
    ```
-5. **Open a Pull Request.** GitHub Actions automatically verifies append-only history (`E_HISTORY`), FEL syntax and dimensional analysis, `fel-0.1` proofs, and recomputable `computed` evidence links.
+5. **Open a Pull Request.** Paste the output of step 4. A reviewer reruns the check, which covers append-only history (`E_HISTORY`), FEL syntax and dimensional analysis, `fel-0.1` proofs, and recomputable `computed` evidence links.
 
 ## What kinds of contributions are most valuable?
 
@@ -36,7 +36,7 @@ This repository is an open, machine-checked world model spanning **Mathematics, 
 5. **Compress & unify abstractions (`compress_abstraction`)**
    - Introduce reusable definitions or intermediate theorems that shorten multiple derivations or bridge separate domains (tracked in `wmfs.py metrics` under **Top Compression Hubs**).
 
-## Rules enforced by CI
+## Rules the checker enforces
 
 - **Append-only:** Existing lines in `definitions/*.jsonl`, `hypotheses.jsonl`, and `observations.jsonl` must never be edited or deleted (use `supersedes`, `retracts`, or `archives`).
 - **Observations are never axioms:** Empirical readings enter as premises (`from`), never as `axiom` definitions.

@@ -8,7 +8,19 @@ from fel import Environment, FLError, check_proof, contradict
 from gate import Gate
 from verify_pr import verify
 from wmfs import Checker, compare
-from wmfs_desk import build_desk, compute_metrics, render_html
+from wmfs_desk import build_desk, compute_metrics, render_html, replaces
+
+
+class TestReplaces(unittest.TestCase):
+    def test_only_an_equal_or_stronger_claim_replaces(self):
+        informal = {"form": "informal", "checked": None}
+        fel = {"form": "fel", "checked": None}
+        proved = {"form": "fel", "checked": {"verifier": "fel-0.1", "ref": "proofs/x.json"}}
+        self.assertTrue(replaces(fel, informal))
+        self.assertTrue(replaces(proved, fel))
+        self.assertFalse(replaces(informal, fel))
+        self.assertFalse(replaces(fel, proved))
+        self.assertFalse(replaces(informal, proved))
 
 
 class TestScienceFEL(unittest.TestCase):
