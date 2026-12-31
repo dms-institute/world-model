@@ -39,4 +39,4 @@ Settled: records are append-only and machine-checked; the checker (`tools/wmfs.p
 
 ## Who to ask
 
-David (DMSI). Open an issue on GitHub for questions, or mention it in your pull request.
+David (DMSI). Ask in your pull request, or email contact@dmsinstitute.org. Propose ideas and tasks in [Open Research](https://github.com/dms-institute/open-research).
